@@ -1,5 +1,5 @@
-import type { Nota, Proyecto, Tarea } from '../../domain/types';
-import type { FiltroNotas, FiltroProyectos, FiltroTareas } from './types';
+import type { Movimiento, Nota, Proyecto, Tarea } from '../../domain/types';
+import type { FiltroMovimientos, FiltroNotas, FiltroProyectos, FiltroTareas } from './types';
 
 /** Evaluación en memoria de los filtros. Reutilizable por cualquier implementación local. */
 
@@ -27,5 +27,15 @@ export function cumpleFiltroNotas(nota: Nota, filtro: FiltroNotas): boolean {
 export function cumpleFiltroProyectos(proyecto: Proyecto, filtro: FiltroProyectos): boolean {
   if (proyecto.eliminadoEn) return false;
   if (filtro.estados && !filtro.estados.includes(proyecto.estado)) return false;
+  return true;
+}
+
+export function cumpleFiltroMovimientos(movimiento: Movimiento, filtro: FiltroMovimientos): boolean {
+  if (movimiento.eliminadoEn) return false;
+  if (filtro.proyectoId && movimiento.proyectoId !== filtro.proyectoId) return false;
+  if (filtro.tipo && movimiento.tipo !== filtro.tipo) return false;
+  if (filtro.pagado !== undefined && movimiento.pagado !== filtro.pagado) return false;
+  if (filtro.desde && movimiento.fecha < filtro.desde) return false;
+  if (filtro.hasta && movimiento.fecha >= filtro.hasta) return false;
   return true;
 }

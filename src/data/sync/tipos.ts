@@ -1,7 +1,7 @@
 import type { EntidadBase } from '../../domain/types';
 
 /** Tablas que se sincronizan. Las preferencias (idioma…) son de cada dispositivo y no viajan. */
-export const TABLAS_SYNC = ['proyectos', 'tareas', 'notas', 'archivos', 'historial'] as const;
+export const TABLAS_SYNC = ['proyectos', 'tareas', 'notas', 'archivos', 'historial', 'movimientos'] as const;
 export type TablaSync = (typeof TABLAS_SYNC)[number];
 
 /** Una fila tal como viaja al servidor: la entidad completa en `datos`. */

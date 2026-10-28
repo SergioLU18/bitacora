@@ -15,10 +15,13 @@ export function BottomNav({ conteos }: { conteos: Conteos | undefined }) {
   const { pathname } = useLocation();
   // En la lista de proyectos el botón flotante crea un proyecto; en el resto, una tarea.
   const enProyectos = pathname === '/proyectos';
+  // En Finanzas no se capturan tareas: la vista tiene su propio botón de nuevo movimiento.
+  const sinBoton = pathname === '/finanzas';
 
   return (
     <>
       <button
+        hidden={sinBoton}
         type="button"
         aria-label={enProyectos ? t.acciones.nuevoProyecto : t.acciones.nuevaTarea}
         onClick={() => (enProyectos ? nuevoProyecto() : nuevaTarea())}

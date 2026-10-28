@@ -1,5 +1,16 @@
 import type { EstadoDeadline } from '../domain/deadline';
-import type { Cancha, EstadoProyecto, EstadoTarea, Prioridad } from '../domain/types';
+import type { Cancha, EstadoProyecto, EstadoTarea, Prioridad, TipoMovimiento } from '../domain/types';
+
+/** "a", "a y b", "a, b y c". */
+export const enumerar = (partes: readonly string[], y: string) =>
+  partes.length > 1 ? `${partes.slice(0, -1).join(', ')} ${y} ${partes.at(-1)}` : (partes[0] ?? '');
+
+/** Lo que se borra junto con un proyecto. */
+export interface ContenidoProyecto {
+  notas: number;
+  archivos: number;
+  movimientos: number;
+}
 
 /**
  * Diccionario base. El inglés (`en.ts`) debe cumplir el mismo tipo `Mensajes`,
@@ -15,6 +26,7 @@ const es = {
     seguimiento: 'Seguimiento',
     proyectos: 'Proyectos',
     todas: 'Todas',
+    finanzas: 'Finanzas',
     navegacionPrincipal: 'Navegación principal',
     ajustes: 'Ajustes',
   },
@@ -70,6 +82,7 @@ const es = {
     nuevaTarea: 'Nueva tarea',
     nuevoProyecto: 'Nuevo proyecto',
     nuevaNota: 'Nueva nota',
+    nuevoMovimiento: 'Nuevo movimiento',
     subirArchivo: 'Subir archivo',
     copiarEstado: 'Copiar estado',
     copiar: 'Copiar',
@@ -185,12 +198,15 @@ const es = {
     vacioTexto: 'Agrega la primera para empezar a avanzar.',
     vacioFiltro: 'No hay tareas en este estado.',
     eliminarTitulo: '¿Eliminar este proyecto?',
-    eliminarMensaje: (nombre: string, notas: number, archivos: number) =>
-      notas > 0 && archivos > 0
-        ? `«${nombre}», sus notas y sus archivos se eliminarán. Esta acción no se puede deshacer.`
-        : notas > 0 || archivos > 0
-          ? `«${nombre}» y sus ${notas > 0 ? 'notas' : 'archivos'} se eliminarán. Esta acción no se puede deshacer.`
-          : `«${nombre}» se eliminará. Esta acción no se puede deshacer.`,
+    eliminarMensaje: (nombre: string, { notas, archivos, movimientos }: ContenidoProyecto) => {
+      const partes = [
+        `«${nombre}»`,
+        ...(notas > 0 ? ['sus notas'] : []),
+        ...(archivos > 0 ? ['sus archivos'] : []),
+        ...(movimientos > 0 ? ['sus cobros y gastos'] : []),
+      ];
+      return `${enumerar(partes, 'y')} ${partes.length > 1 ? 'se eliminarán' : 'se eliminará'}. Esta acción no se puede deshacer.`;
+    },
     eliminarTareas: (n: number) => (n === 1 ? 'Eliminar también su tarea' : `Eliminar también sus ${n} tareas`),
     eliminarTareasAyuda: 'Si no, quedarán como tareas sin proyecto.',
     eliminado: 'Proyecto eliminado',
@@ -208,6 +224,7 @@ const es = {
     tareas: 'Tareas',
     notas: 'Notas',
     archivos: 'Archivos',
+    finanzas: 'Finanzas',
     esperandoCliente: 'Esperando al cliente',
     historial: 'Historial',
     entrega: 'Entrega',
@@ -358,6 +375,83 @@ const es = {
     soloAqui: 'Solo en este dispositivo: inicia sesión para guardarlo en la nube',
     noDisponible: 'Aún no está disponible. Inténtalo en un momento.',
     agregado: (cuando: string) => `Agregado: ${cuando}`,
+  },
+  finanzas: {
+    tipo: {
+      cobro: 'Cobro',
+      gasto: 'Gasto',
+    } satisfies Record<TipoMovimiento, string>,
+    tipoCampo: 'Tipo de movimiento',
+    registrar: {
+      cobro: 'Registrar cobro',
+      gasto: 'Registrar gasto',
+    } satisfies Record<TipoMovimiento, string>,
+    nuevo: 'Nuevo movimiento',
+    editar: 'Editar movimiento',
+    creado: {
+      cobro: 'Cobro registrado',
+      gasto: 'Gasto registrado',
+    } satisfies Record<TipoMovimiento, string>,
+    guardado: 'Cambios guardados',
+    eliminado: 'Movimiento eliminado',
+    concepto: 'Concepto',
+    conceptoPlaceholder: {
+      cobro: 'Ej. Anticipo del 50 %',
+      gasto: 'Ej. Hosting, licencia de fuentes',
+    } satisfies Record<TipoMovimiento, string>,
+    monto: 'Monto',
+    montoInvalido: 'Escribe un monto mayor que cero, p. ej. «1500» o «1,500.50».',
+    moneda: 'Moneda',
+    fecha: 'Fecha',
+    pagado: {
+      cobro: 'Ya lo cobré',
+      gasto: 'Ya lo pagué',
+    } satisfies Record<TipoMovimiento, string>,
+    pagadoAyuda: {
+      cobro: 'Desmárcalo si aún esperas el pago (p. ej. una factura enviada).',
+      gasto: 'Desmárcalo si aún tienes que pagarlo.',
+    } satisfies Record<TipoMovimiento, string>,
+    pendiente: 'Pendiente',
+    vencido: 'Vencido',
+    marcarPagado: {
+      cobro: 'Marcar como cobrado',
+      gasto: 'Marcar como pagado',
+    } satisfies Record<TipoMovimiento, string>,
+    marcadoPagado: {
+      cobro: 'Cobro recibido',
+      gasto: 'Gasto pagado',
+    } satisfies Record<TipoMovimiento, string>,
+    acordado: 'Monto acordado',
+    acordadoAyuda: 'Lo que el cliente pagará por el proyecto. Sirve para saber cuánto falta por cobrar.',
+    definirAcordado: 'Definir monto acordado',
+    acordadoGuardado: 'Monto acordado guardado',
+    acordadoQuitado: 'Monto acordado quitado',
+    quitar: 'Quitar',
+    cobrado: 'Cobrado',
+    deAcordado: (acordado: string) => `de ${acordado} acordados`,
+    cobradoAria: (porcentaje: number) => `Cobrado: ${porcentaje} % de lo acordado`,
+    porCobrar: 'Por cobrar',
+    gastos: 'Gastos',
+    porPagar: (monto: string) => `${monto} por pagar`,
+    neto: 'Neto',
+    netoAyuda: 'Cobrado menos gastos pagados',
+    esperado: 'Utilidad esperada',
+    esperadoAyuda: 'Al cobrar y pagar todo',
+    pendientes: 'Pendientes',
+    movimientos: 'Movimientos',
+    vacioTitulo: 'Lleva las cuentas del proyecto',
+    vacioTexto: 'Anota el monto acordado, los anticipos y pagos que recibes y lo que gastas.',
+    // Vista general
+    subtitulo: 'Cobros y gastos de todos tus proyectos',
+    periodo: 'Periodo',
+    periodos: { mes: 'Este mes', anio: 'Este año', todo: 'Todo' },
+    totales: (moneda: string) => `Totales en ${moneda}`,
+    alDia: 'a hoy',
+    porCobrarProyectos: 'Por cobrar por proyecto',
+    sinMovimientos: 'Sin movimientos en este periodo.',
+    vacioGlobalTitulo: 'Aún no hay cobros ni gastos',
+    vacioGlobalTexto: 'Regístralos aquí o en la pestaña Finanzas de cada proyecto.',
+    sinProyectos: 'Primero crea un proyecto: cada cobro o gasto pertenece a uno.',
   },
   todas: {
     vacioTitulo: 'Aún no hay tareas',

@@ -481,3 +481,51 @@ describe('Archivos', () => {
     await expect(repos.archivos.restaurar(a.id)).rejects.toBeInstanceOf(ErrorValidacion);
   });
 });
+
+describe('Finanzas', () => {
+  it('crea, valida, ordena, filtra, elimina y restaura movimientos', async () => {
+    const p = await repos.proyectos.crear({ nombre: 'Web' });
+    const anticipo = await repos.movimientos.crear({
+      proyectoId: p.id,
+      tipo: 'cobro',
+      concepto: ' Anticipo ',
+      monto: 500000,
+      moneda: 'mxn',
+      fecha: new Date(2026, 9, 1).toISOString(),
+    });
+    expect(anticipo).toMatchObject({ concepto: 'Anticipo', moneda: 'MXN', pagado: true });
+    avanzar();
+    const hosting = await repos.movimientos.crear({ proyectoId: p.id, tipo: 'gasto', concepto: 'Hosting', monto: 30000, moneda: 'MXN' });
+    expect(hosting.fecha).toBe(new Date(2026, 9, 12).toISOString());
+
+    expect((await repos.movimientos.listar({ proyectoId: p.id })).map((m) => m.concepto)).toEqual(['Hosting', 'Anticipo']);
+    expect(await repos.movimientos.listar({ tipo: 'cobro' })).toHaveLength(1);
+
+    for (const datos of [{ monto: 0 }, { monto: 1.5 }, { moneda: 'pesos' }, { concepto: '  ' }, { proyectoId: 'nada' }]) {
+      await expect(
+        repos.movimientos.crear({ proyectoId: p.id, tipo: 'cobro', concepto: 'X', monto: 100, moneda: 'MXN', ...datos }),
+      ).rejects.toBeInstanceOf(ErrorValidacion);
+    }
+
+    const editado = await repos.movimientos.actualizar(anticipo.id, { pagado: false, monto: 450000 });
+    expect(editado).toMatchObject({ pagado: false, monto: 450000 });
+
+    await repos.movimientos.eliminar(hosting.id);
+    expect(await repos.movimientos.listar()).toHaveLength(1);
+    await repos.movimientos.restaurar(hosting.id);
+    expect(await repos.movimientos.listar()).toHaveLength(2);
+  });
+
+  it('guarda y quita el monto acordado; eliminar el proyecto elimina sus movimientos', async () => {
+    const p = await repos.proyectos.crear({ nombre: 'Web' });
+    const conMonto = await repos.proyectos.actualizar(p.id, { presupuesto: { monto: 1000000, moneda: 'usd' } });
+    expect(conMonto.presupuesto).toEqual({ monto: 1000000, moneda: 'USD' });
+    await expect(repos.proyectos.actualizar(p.id, { presupuesto: { monto: -1, moneda: 'USD' } })).rejects.toBeInstanceOf(ErrorValidacion);
+    expect(await repos.proyectos.actualizar(p.id, { presupuesto: null })).not.toHaveProperty('presupuesto');
+
+    const m = await repos.movimientos.crear({ proyectoId: p.id, tipo: 'cobro', concepto: 'Pago', monto: 100, moneda: 'USD' });
+    await repos.proyectos.eliminar(p.id);
+    expect(await repos.movimientos.obtener(m.id)).toBeUndefined();
+    await expect(repos.movimientos.restaurar(m.id)).rejects.toBeInstanceOf(ErrorValidacion);
+  });
+});

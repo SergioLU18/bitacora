@@ -1,6 +1,13 @@
-import type { Archivo, EventoHistorial, Nota, Proyecto, Tarea } from '../../domain/types';
+import type { Archivo, EventoHistorial, Movimiento, Nota, Proyecto, Tarea } from '../../domain/types';
 import { useRepositorios } from '../RepositoryContext';
-import type { FiltroArchivos, FiltroHistorial, FiltroNotas, FiltroProyectos, FiltroTareas } from '../repositories/types';
+import type {
+  FiltroArchivos,
+  FiltroHistorial,
+  FiltroMovimientos,
+  FiltroNotas,
+  FiltroProyectos,
+  FiltroTareas,
+} from '../repositories/types';
 import { useSuscripcion, type EstadoConsulta } from './useSuscripcion';
 
 export type { EstadoConsulta } from './useSuscripcion';
@@ -41,4 +48,9 @@ export function useHistorial(filtro: FiltroHistorial = {}): EstadoConsulta<Event
 export function useArchivos(filtro: FiltroArchivos = {}): EstadoConsulta<Archivo[]> {
   const { archivos } = useRepositorios();
   return useSuscripcion(claveDe('archivos', filtro), (ok, error) => archivos.observar(filtro, ok, error));
+}
+
+export function useMovimientos(filtro: FiltroMovimientos = {}): EstadoConsulta<Movimiento[]> {
+  const { movimientos } = useRepositorios();
+  return useSuscripcion(claveDe('movimientos', filtro), (ok, error) => movimientos.observar(filtro, ok, error));
 }

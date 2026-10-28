@@ -18,6 +18,7 @@ import {
   validarColor,
   validarEstadoProyecto,
   validarFecha,
+  validarImporte,
 } from '../validacion';
 import type { BitacoraDB } from './db';
 import { observarConsulta } from './observar';
@@ -98,6 +99,9 @@ export class DexieProyectoRepository implements ProyectoRepository {
         siguiente.entregaEstimadaInicial = fecha('entregaEstimadaInicial', cambios.entregaEstimadaInicial);
       }
       if (cambios.entregadoEn !== undefined) siguiente.entregadoEn = fecha('entregadoEn', cambios.entregadoEn);
+      if (cambios.presupuesto !== undefined) {
+        siguiente.presupuesto = cambios.presupuesto === null ? undefined : validarImporte('presupuesto', cambios.presupuesto);
+      }
 
       const limpio = sinIndefinidos(siguiente);
       await this.db.proyectos.put(limpio);
@@ -111,7 +115,8 @@ export class DexieProyectoRepository implements ProyectoRepository {
   }
 
   async eliminar(id: string, modoTareas: ModoTareasAlEliminarProyecto = 'eliminar'): Promise<void> {
-    await this.db.transaction('rw', [this.db.proyectos, this.db.tareas, this.db.notas, this.db.archivos, this.db.historial], async () => {
+    const tablas = [this.db.proyectos, this.db.tareas, this.db.notas, this.db.archivos, this.db.movimientos, this.db.historial];
+    await this.db.transaction('rw', tablas, async () => {
       const actual = await this.requerir(id);
       const ahora = this.deps.ahora().toISOString();
       await this.db.proyectos.put({ ...actual, eliminadoEn: ahora, updatedAt: ahora });
@@ -139,6 +144,14 @@ export class DexieProyectoRepository implements ProyectoRepository {
         .modify((archivo) => {
           archivo.eliminadoEn = ahora;
           archivo.updatedAt = ahora;
+        });
+      await this.db.movimientos
+        .where('proyectoId')
+        .equals(id)
+        .filter((m) => !m.eliminadoEn)
+        .modify((movimiento) => {
+          movimiento.eliminadoEn = ahora;
+          movimiento.updatedAt = ahora;
         });
       await this.db.historial
         .where('proyectoId')

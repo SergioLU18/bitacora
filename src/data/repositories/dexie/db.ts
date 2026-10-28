@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Archivo, EventoHistorial, Nota, Proyecto, Tarea } from '../../../domain/types';
+import type { Archivo, EventoHistorial, Movimiento, Nota, Proyecto, Tarea } from '../../../domain/types';
 
 export interface RegistroPreferencia {
   clave: string;
@@ -43,6 +43,7 @@ export class BitacoraDB extends Dexie {
   notas!: EntityTable<Nota, 'id'>;
   historial!: EntityTable<EventoHistorial, 'id'>;
   archivos!: EntityTable<Archivo, 'id'>;
+  movimientos!: EntityTable<Movimiento, 'id'>;
   contenidos!: EntityTable<RegistroContenido, 'id'>;
   preferencias!: EntityTable<RegistroPreferencia, 'clave'>;
   versionesSync!: EntityTable<VersionSync, 'clave'>;
@@ -75,5 +76,7 @@ export class BitacoraDB extends Dexie {
     this.version(4).stores({ versionesSync: 'clave', metaSync: 'clave' });
     // v5: archivos de proyecto (datos sincronizables) y su contenido (solo en el dispositivo).
     this.version(5).stores({ archivos: 'id, proyectoId, updatedAt', contenidos: 'id, subido' });
+    // v6: finanzas (cobros y gastos de cada proyecto).
+    this.version(6).stores({ movimientos: 'id, proyectoId, fecha, updatedAt' });
   }
 }

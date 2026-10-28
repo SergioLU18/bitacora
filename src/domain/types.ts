@@ -16,6 +16,10 @@ export type EstadoTarea = (typeof ESTADOS_TAREA)[number];
 export const CANCHAS = ['mia', 'cliente'] as const;
 export type Cancha = (typeof CANCHAS)[number];
 
+/** Un cobro (dinero que entra) o un gasto (dinero que sale) de un proyecto. */
+export const TIPOS_MOVIMIENTO = ['cobro', 'gasto'] as const;
+export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
+
 /** ISO 8601 en UTC, p. ej. "2026-10-11T22:30:00.000Z". */
 export type FechaISO = string;
 
@@ -47,6 +51,15 @@ export interface Proyecto extends EntidadBase {
   entregaEstimadaInicial?: FechaISO;
   /** Cuándo se entregó de verdad. */
   entregadoEn?: FechaISO;
+  /** Monto acordado con el cliente por el proyecto. */
+  presupuesto?: Importe;
+}
+
+/** Cantidad de dinero. `monto` va en centavos (entero) para no arrastrar errores de redondeo. */
+export interface Importe {
+  monto: number;
+  /** Código ISO 4217, p. ej. "MXN". */
+  moneda: string;
 }
 
 /** Paso de la checklist de una tarea. */
@@ -127,6 +140,21 @@ export interface Archivo extends EntidadBase {
   tamano: number;
 }
 
+/** Cobro o gasto de un proyecto. Cada uno lleva su moneda; los totales nunca mezclan monedas. */
+export interface Movimiento extends EntidadBase {
+  proyectoId: string;
+  tipo: TipoMovimiento;
+  concepto: string;
+  /** En centavos y siempre positivo: el tipo dice si entra o sale. */
+  monto: number;
+  /** Código ISO 4217. */
+  moneda: string;
+  /** Día en que se cobró o pagó (o en que se espera, si está pendiente). Inicio del día local. */
+  fecha: FechaISO;
+  /** `false`: todavía no se cobra o paga (p. ej. una factura enviada). */
+  pagado: boolean;
+}
+
 // --- Datos de entrada -------------------------------------------------------
 // En los "Cambios", `null` significa "borrar el campo" y `undefined` "no tocarlo".
 
@@ -152,6 +180,7 @@ export interface CambiosProyecto {
   /** Para corregir la estimación original (p. ej. si se capturó mal). */
   entregaEstimadaInicial?: FechaISO | null;
   entregadoEn?: FechaISO | null;
+  presupuesto?: Importe | null;
 }
 
 /** Solo el título es obligatorio (captura rápida). */
@@ -216,6 +245,28 @@ export interface NuevoArchivo {
 
 export interface CambiosArchivo {
   nombre?: string;
+}
+
+export interface NuevoMovimiento {
+  proyectoId: string;
+  tipo: TipoMovimiento;
+  concepto: string;
+  monto: number;
+  moneda: string;
+  /** Por defecto, hoy. */
+  fecha?: FechaISO;
+  /** Por defecto, `true`. */
+  pagado?: boolean;
+}
+
+export interface CambiosMovimiento {
+  proyectoId?: string;
+  tipo?: TipoMovimiento;
+  concepto?: string;
+  monto?: number;
+  moneda?: string;
+  fecha?: FechaISO;
+  pagado?: boolean;
 }
 
 /** Tamaño máximo por archivo (el límite de Supabase Storage en el plan gratuito). */

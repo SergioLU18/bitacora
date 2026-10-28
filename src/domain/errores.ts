@@ -8,7 +8,7 @@ export class ErrorValidacion extends Error {
   }
 }
 
-type Entidad = 'proyecto' | 'tarea' | 'nota' | 'evento' | 'archivo';
+type Entidad = 'proyecto' | 'tarea' | 'nota' | 'evento' | 'archivo' | 'movimiento';
 
 export class ErrorNoEncontrado extends Error {
   readonly entidad: Entidad;

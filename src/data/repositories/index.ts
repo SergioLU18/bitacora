@@ -2,6 +2,7 @@ import { generarId } from '../../lib/id';
 import { DexieArchivoRepository } from './dexie/DexieArchivoRepository';
 import { BitacoraDB } from './dexie/db';
 import { DexieHistorialRepository } from './dexie/DexieHistorialRepository';
+import { DexieMovimientoRepository } from './dexie/DexieMovimientoRepository';
 import { DexieNotaRepository } from './dexie/DexieNotaRepository';
 import { DexiePreferenciasRepository } from './dexie/DexiePreferenciasRepository';
 import { DexieProyectoRepository } from './dexie/DexieProyectoRepository';
@@ -33,6 +34,7 @@ export function crearRepositorios(opciones: OpcionesRepositorios = {}): Reposito
     notas: new DexieNotaRepository(db, deps),
     archivos: new DexieArchivoRepository(db, deps),
     historial: new DexieHistorialRepository(db, deps),
+    movimientos: new DexieMovimientoRepository(db, deps),
     preferencias: new DexiePreferenciasRepository(db),
   };
 }

@@ -1,4 +1,4 @@
-import { CalendarDays, FolderKanban, Hourglass, ListTodo, Sun, type LucideIcon } from 'lucide-react';
+import { CalendarDays, FolderKanban, Hourglass, ListTodo, Sun, Wallet, type LucideIcon } from 'lucide-react';
 import type { Mensajes } from '../../i18n/es';
 
 export interface DestinoNav {
@@ -15,4 +15,5 @@ export const DESTINOS: readonly DestinoNav[] = [
   { ruta: '/seguimiento', icono: Hourglass, texto: (t) => t.nav.seguimiento, tecla: '3' },
   { ruta: '/proyectos', icono: FolderKanban, texto: (t) => t.nav.proyectos, tecla: '4' },
   { ruta: '/todas', icono: ListTodo, texto: (t) => t.nav.todas, tecla: '5' },
+  { ruta: '/finanzas', icono: Wallet, texto: (t) => t.nav.finanzas, tecla: '6' },
 ];

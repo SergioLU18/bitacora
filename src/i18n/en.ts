@@ -1,4 +1,4 @@
-import type { Mensajes } from './es';
+import { enumerar, type ContenidoProyecto, type Mensajes } from './es';
 
 const en: Mensajes = {
   app: {
@@ -10,6 +10,7 @@ const en: Mensajes = {
     seguimiento: 'Follow-ups',
     proyectos: 'Projects',
     todas: 'All tasks',
+    finanzas: 'Finances',
     navegacionPrincipal: 'Main navigation',
     ajustes: 'Settings',
   },
@@ -64,6 +65,7 @@ const en: Mensajes = {
     nuevaTarea: 'New task',
     nuevoProyecto: 'New project',
     nuevaNota: 'New note',
+    nuevoMovimiento: 'New entry',
     subirArchivo: 'Upload file',
     copiarEstado: 'Copy status',
     copiar: 'Copy',
@@ -179,12 +181,15 @@ const en: Mensajes = {
     vacioTexto: 'Add the first one to get moving.',
     vacioFiltro: 'No tasks with this status.',
     eliminarTitulo: 'Delete this project?',
-    eliminarMensaje: (nombre: string, notas: number, archivos: number) =>
-      notas > 0 && archivos > 0
-        ? `“${nombre}”, its notes and its files will be deleted. This can’t be undone.`
-        : notas > 0 || archivos > 0
-          ? `“${nombre}” and its ${notas > 0 ? 'notes' : 'files'} will be deleted. This can’t be undone.`
-          : `“${nombre}” will be deleted. This can’t be undone.`,
+    eliminarMensaje: (nombre: string, { notas, archivos, movimientos }: ContenidoProyecto) => {
+      const partes = [
+        `“${nombre}”`,
+        ...(notas > 0 ? ['its notes'] : []),
+        ...(archivos > 0 ? ['its files'] : []),
+        ...(movimientos > 0 ? ['its payments and expenses'] : []),
+      ];
+      return `${enumerar(partes, 'and')} will be deleted. This can’t be undone.`;
+    },
     eliminarTareas: (n: number) => (n === 1 ? 'Also delete its task' : `Also delete its ${n} tasks`),
     eliminarTareasAyuda: 'Otherwise they’ll stay as tasks without a project.',
     eliminado: 'Project deleted',
@@ -202,6 +207,7 @@ const en: Mensajes = {
     tareas: 'Tasks',
     notas: 'Notes',
     archivos: 'Files',
+    finanzas: 'Finances',
     esperandoCliente: 'Waiting on client',
     historial: 'History',
     entrega: 'Delivery',
@@ -352,6 +358,61 @@ const en: Mensajes = {
     soloAqui: 'Only on this device: sign in to keep it in the cloud',
     noDisponible: 'Not available yet. Try again in a moment.',
     agregado: (cuando: string) => `Added: ${cuando}`,
+  },
+  finanzas: {
+    tipo: { cobro: 'Payment', gasto: 'Expense' },
+    tipoCampo: 'Entry type',
+    registrar: { cobro: 'Add payment', gasto: 'Add expense' },
+    nuevo: 'New entry',
+    editar: 'Edit entry',
+    creado: { cobro: 'Payment added', gasto: 'Expense added' },
+    guardado: 'Changes saved',
+    eliminado: 'Entry deleted',
+    concepto: 'Description',
+    conceptoPlaceholder: { cobro: 'E.g. 50% deposit', gasto: 'E.g. Hosting, font license' },
+    monto: 'Amount',
+    montoInvalido: 'Enter an amount greater than zero, e.g. “1500” or “1,500.50”.',
+    moneda: 'Currency',
+    fecha: 'Date',
+    pagado: { cobro: 'Already received', gasto: 'Already paid' },
+    pagadoAyuda: {
+      cobro: 'Uncheck it if you’re still waiting for the money (e.g. an invoice sent).',
+      gasto: 'Uncheck it if you still have to pay it.',
+    },
+    pendiente: 'Pending',
+    vencido: 'Overdue',
+    marcarPagado: { cobro: 'Mark as received', gasto: 'Mark as paid' },
+    marcadoPagado: { cobro: 'Payment received', gasto: 'Expense paid' },
+    acordado: 'Agreed amount',
+    acordadoAyuda: 'What the client will pay for the project. Used to know how much is left to collect.',
+    definirAcordado: 'Set agreed amount',
+    acordadoGuardado: 'Agreed amount saved',
+    acordadoQuitado: 'Agreed amount removed',
+    quitar: 'Remove',
+    cobrado: 'Received',
+    deAcordado: (acordado: string) => `of ${acordado} agreed`,
+    cobradoAria: (porcentaje: number) => `Received: ${porcentaje}% of the agreed amount`,
+    porCobrar: 'To collect',
+    gastos: 'Expenses',
+    porPagar: (monto: string) => `${monto} to pay`,
+    neto: 'Net',
+    netoAyuda: 'Received minus paid expenses',
+    esperado: 'Expected profit',
+    esperadoAyuda: 'Once everything is collected and paid',
+    pendientes: 'Pending',
+    movimientos: 'Entries',
+    vacioTitulo: 'Keep the project’s books',
+    vacioTexto: 'Track the agreed amount, the deposits and payments you receive, and what you spend.',
+    subtitulo: 'Payments and expenses across your projects',
+    periodo: 'Period',
+    periodos: { mes: 'This month', anio: 'This year', todo: 'All time' },
+    totales: (moneda: string) => `Totals in ${moneda}`,
+    alDia: 'as of today',
+    porCobrarProyectos: 'To collect by project',
+    sinMovimientos: 'No entries in this period.',
+    vacioGlobalTitulo: 'No payments or expenses yet',
+    vacioGlobalTexto: 'Add them here or in the Finances tab of each project.',
+    sinProyectos: 'Create a project first: every payment or expense belongs to one.',
   },
   todas: {
     vacioTitulo: 'No tasks yet',

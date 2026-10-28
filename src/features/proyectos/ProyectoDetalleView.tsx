@@ -1,7 +1,7 @@
 import { Archive, ArchiveRestore, ChevronLeft, Copy, FilePen, ListChecks, Pencil, Plus, Trash, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { useArchivos, useHistorial, useNotas, useProyecto, useTareas } from '../../data/hooks';
+import { useArchivos, useHistorial, useMovimientos, useNotas, useProyecto, useTareas } from '../../data/hooks';
 import { useEstadisticas, useMapaProyectos } from '../../data/hooks/derivados';
 import { useRepositorios } from '../../data/RepositoryContext';
 import { esperaAlCliente } from '../../domain/cancha';
@@ -19,6 +19,9 @@ import { Pestanas } from '../../ui/Pestanas';
 import { useToast } from '../../ui/Toast';
 import { BarraProgreso, EstadoVacio, ListaCargando } from '../../ui/Varios';
 import { ArchivosProyecto, useSubidaArchivos } from '../archivos/ArchivosProyecto';
+import { useEditorAcordado } from '../finanzas/AcordadoSheet';
+import { FinanzasProyecto } from '../finanzas/FinanzasProyecto';
+import { useEditorMovimiento } from '../finanzas/MovimientoSheet';
 import { NotasProyecto, useEditorNota } from '../notas/NotasProyecto';
 import { useEditorTarea, usePredeterminadosCaptura } from '../tareas/EditorTareaProvider';
 import { TareaLista } from '../tareas/TareaLista';
@@ -31,8 +34,8 @@ import { TiempoProyectoLinea, TiempoProyectoPanel, tieneDatosDeTiempo } from './
 type Filtro = 'todas' | EstadoTarea;
 const FILTROS: readonly Filtro[] = ['todas', ...ESTADOS_TAREA];
 
-type Seccion = 'tareas' | 'notas' | 'archivos' | 'historial';
-const SECCIONES: readonly Seccion[] = ['tareas', 'notas', 'archivos', 'historial'];
+type Seccion = 'tareas' | 'notas' | 'archivos' | 'finanzas' | 'historial';
+const SECCIONES: readonly Seccion[] = ['tareas', 'notas', 'archivos', 'finanzas', 'historial'];
 
 export function ProyectoDetalleView() {
   const { id = '' } = useParams();
@@ -58,6 +61,9 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
   const editorNota = useEditorNota(proyecto.id);
   const archivos = useArchivos({ proyectoId: proyecto.id });
   const subida = useSubidaArchivos(proyecto.id);
+  const movimientos = useMovimientos({ proyectoId: proyecto.id });
+  const editorMovimiento = useEditorMovimiento({ proyectoId: proyecto.id, moneda: proyecto.presupuesto?.moneda });
+  const editorAcordado = useEditorAcordado(proyecto);
   // La sección vive en la URL para conservarla al volver atrás.
   const [params, setParams] = useSearchParams();
   const seccion: Seccion = SECCIONES.find((s) => s === params.get('seccion')) ?? 'tareas';
@@ -107,7 +113,11 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
   const eliminar = async () => {
     const { confirmado, casilla } = await confirmar({
       titulo: t.proyecto.eliminarTitulo,
-      mensaje: t.proyecto.eliminarMensaje(proyecto.nombre, notas.datos?.length ?? 0, archivos.datos?.length ?? 0),
+      mensaje: t.proyecto.eliminarMensaje(proyecto.nombre, {
+        notas: notas.datos?.length ?? 0,
+        archivos: archivos.datos?.length ?? 0,
+        movimientos: movimientos.datos?.length ?? 0,
+      }),
       textoConfirmar: t.acciones.eliminar,
       peligro: true,
       ...(todas.length > 0 && {
@@ -195,6 +205,15 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
             <Button variante="primario" icono={<Upload className="size-4" />} onClick={subida.elegir} className="ml-2 max-md:hidden">
               {t.acciones.subirArchivo}
             </Button>
+          ) : seccion === 'finanzas' ? (
+            <Button
+              variante="primario"
+              icono={<Plus className="size-4" />}
+              onClick={() => editorMovimiento.abrir()}
+              className="ml-2 max-md:hidden"
+            >
+              {t.acciones.nuevoMovimiento}
+            </Button>
           ) : seccion === 'notas' ? (
             <Button
               variante="primario"
@@ -224,7 +243,7 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
             render={(s) => (
               <>
                 {t.proyecto[s]}
-                {s !== 'historial' && (
+                {s !== 'historial' && s !== 'finanzas' && (
                   <span className="text-texto-3 tabular-nums">
                     {s === 'tareas' ? todas.length : s === 'notas' ? (notas.datos?.length ?? '') : (archivos.datos?.length ?? '')}
                   </span>
@@ -237,6 +256,14 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
             <HistorialProyecto eventos={historial.datos} ahora={ahora} registrar={registrarCambio.abrir} />
           ) : seccion === 'archivos' ? (
             <ArchivosProyecto archivos={archivos.datos} ahora={ahora} elegir={subida.elegir} subir={subida.subir} />
+          ) : seccion === 'finanzas' ? (
+            <FinanzasProyecto
+              proyecto={proyecto}
+              movimientos={movimientos.datos}
+              ahora={ahora}
+              abrir={editorMovimiento.abrir}
+              editarAcordado={editorAcordado.abrir}
+            />
           ) : seccion === 'notas' ? (
             <NotasProyecto notas={notas.datos} ahora={ahora} abrir={editorNota.abrir} />
           ) : (
@@ -362,6 +389,8 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
         </aside>
       </div>
       {editorNota.editor}
+      {editorMovimiento.editor}
+      {editorAcordado.hoja}
       {subida.input}
       {registrarCambio.formulario}
       {copiarEstado.hoja}

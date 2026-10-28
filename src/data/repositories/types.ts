@@ -1,6 +1,7 @@
 import type {
   Archivo,
   CambiosArchivo,
+  CambiosMovimiento,
   CambiosNota,
   CambiosProyecto,
   CambiosTarea,
@@ -9,14 +10,17 @@ import type {
   EstadoTarea,
   EventoHistorial,
   FechaISO,
+  Movimiento,
   Nota,
   NuevaNota,
   NuevoArchivo,
   NuevaTarea,
+  NuevoMovimiento,
   NuevoProyecto,
   Prioridad,
   Proyecto,
   Tarea,
+  TipoMovimiento,
 } from '../../domain/types';
 
 /**
@@ -62,7 +66,7 @@ export interface ProyectoRepository {
   archivar(id: string): Promise<Proyecto>;
   /**
    * Borrado lógico del proyecto. Sus tareas se eliminan también (por defecto)
-   * o quedan como tareas sueltas. Sus notas, archivos e historial se eliminan siempre.
+   * o quedan como tareas sueltas. Sus notas, archivos, movimientos e historial se eliminan siempre.
    */
   eliminar(id: string, modoTareas?: ModoTareasAlEliminarProyecto): Promise<void>;
 }
@@ -151,6 +155,32 @@ export interface HistorialRepository {
   restaurar(id: string): Promise<void>;
 }
 
+export interface FiltroMovimientos {
+  proyectoId?: string;
+  tipo?: TipoMovimiento;
+  pagado?: boolean;
+  /** Fecha >= desde (incluido). */
+  desde?: FechaISO;
+  /** Fecha < hasta (excluido). */
+  hasta?: FechaISO;
+}
+
+/** Finanzas: cobros y gastos de los proyectos. */
+export interface MovimientoRepository {
+  obtener(id: string): Promise<Movimiento | undefined>;
+  /** El más reciente arriba (ver `compararMovimientos`). */
+  listar(filtro?: FiltroMovimientos): Promise<Movimiento[]>;
+  observar(filtro: FiltroMovimientos, alCambiar: AlCambiar<Movimiento[]>, alError?: AlError): Cancelar;
+
+  /** Valida concepto, monto (centavos > 0) y moneda (ISO 4217). */
+  crear(datos: NuevoMovimiento): Promise<Movimiento>;
+  actualizar(id: string, cambios: CambiosMovimiento): Promise<Movimiento>;
+  /** Borrado lógico. */
+  eliminar(id: string): Promise<void>;
+  /** Revierte un borrado lógico (para "Deshacer"). */
+  restaurar(id: string): Promise<Movimiento>;
+}
+
 /** Preferencias locales del dispositivo (no se sincronizan). */
 export interface PreferenciasRepository {
   obtener<T>(clave: string): Promise<T | undefined>;
@@ -163,6 +193,7 @@ export interface Repositorios {
   notas: NotaRepository;
   archivos: ArchivoRepository;
   historial: HistorialRepository;
+  movimientos: MovimientoRepository;
   preferencias: PreferenciasRepository;
 }
 

@@ -1,4 +1,5 @@
 import { esColorValido } from '../../domain/colores';
+import { esMonedaValida, MONTO_MAXIMO } from '../../domain/finanzas';
 import { DURACION_MAXIMA_MIN } from '../../domain/tiempo';
 import { ErrorValidacion } from '../../domain/errores';
 import {
@@ -6,6 +7,8 @@ import {
   ESTADOS_PROYECTO,
   ESTADOS_TAREA,
   PRIORIDADES,
+  TIPOS_MOVIMIENTO,
+  type Importe,
   type ItemChecklist,
   type NuevoItemChecklist,
 } from '../../domain/types';
@@ -45,6 +48,26 @@ export const validarEstadoProyecto = (v: (typeof ESTADOS_PROYECTO)[number]) =>
 export const validarEstadoTarea = (v: (typeof ESTADOS_TAREA)[number]) => validarEnum('estado', ESTADOS_TAREA, v);
 export const validarPrioridad = (v: (typeof PRIORIDADES)[number]) => validarEnum('prioridad', PRIORIDADES, v);
 export const validarCancha = (v: (typeof CANCHAS)[number]) => validarEnum('cancha', CANCHAS, v);
+export const validarTipoMovimiento = (v: (typeof TIPOS_MOVIMIENTO)[number]) => validarEnum('tipo', TIPOS_MOVIMIENTO, v);
+
+/** Monto en centavos: entero positivo dentro del límite. */
+export function validarMonto(campo: string, monto: number): number {
+  if (!Number.isSafeInteger(monto) || monto <= 0 || monto > MONTO_MAXIMO) {
+    throw new ErrorValidacion(campo, `Monto inválido: ${monto}`);
+  }
+  return monto;
+}
+
+/** Código ISO 4217 en mayúsculas ("mxn" → "MXN"). */
+export function validarMoneda(moneda: string): string {
+  const codigo = moneda.trim().toUpperCase();
+  if (!esMonedaValida(codigo)) throw new ErrorValidacion('moneda', `Moneda inválida: ${moneda}`);
+  return codigo;
+}
+
+export function validarImporte(campo: string, importe: Importe): Importe {
+  return { monto: validarMonto(campo, importe.monto), moneda: validarMoneda(importe.moneda) };
+}
 
 /** Copia `obj` sin las claves cuyo valor es `undefined` (objetos limpios para guardar/sincronizar). */
 export function sinIndefinidos<T extends object>(obj: T): T {
