@@ -50,7 +50,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-50 flex justify-start pr-[calc(max(1rem,env(safe-area-inset-right))+4.5rem)] pl-[max(1rem,env(safe-area-inset-left))] md:bottom-6 md:justify-center md:px-4"
+        // `--barra-fija` la define una vista con barra propia al pie (Captura) para que el toast no la tape.
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5rem+var(--barra-fija,0px))] z-50 flex justify-start pr-[calc(max(1rem,env(safe-area-inset-right))+4.5rem)] pl-[max(1rem,env(safe-area-inset-left))] md:bottom-[calc(1.5rem+var(--barra-fija,0px))] md:justify-center md:px-4"
       >
         {actual && (
           <div

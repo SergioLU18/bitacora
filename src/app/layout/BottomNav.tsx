@@ -15,9 +15,12 @@ export function BottomNav({ conteos }: { conteos: Conteos | undefined }) {
   const { pathname } = useLocation();
   // En la lista de proyectos el botón flotante crea un proyecto; en el resto, una tarea.
   const enProyectos = pathname === '/proyectos';
+  // En Captura la barra de escritura ocupa su lugar.
+  const enCaptura = pathname === '/captura';
 
   return (
     <>
+      {!enCaptura && (
       <button
         type="button"
         aria-label={enProyectos ? t.acciones.nuevoProyecto : t.acciones.nuevaTarea}
@@ -26,6 +29,7 @@ export function BottomNav({ conteos }: { conteos: Conteos | undefined }) {
       >
         <Plus className="size-6" strokeWidth={2.25} />
       </button>
+      )}
 
       <nav
         aria-label={t.nav.navegacionPrincipal}

@@ -82,7 +82,7 @@ src/
 │   └── RepositoryContext.tsx
 ├── i18n/          Diccionarios tipados es/en y proveedor de idioma
 ├── app/           Router, proveedores y layout
-├── features/      Vistas: hoy/, proximos/, seguimiento/, proyectos/, todas/, tareas/ (fila, editor, acciones), notas/ y archivos/
+├── features/      Vistas: hoy/, proximos/, seguimiento/, proyectos/, todas/, captura/, tareas/ (fila, editor, acciones), notas/ y archivos/
 ├── ui/            Componentes base: Button, Campos, Sheet/Modal, Toast, Confirmar, Pagina…
 ├── hooks/         useAhora, useAtajos, useDeslizar
 ├── styles/        Tokens de diseño (claro/oscuro), safe areas y animaciones
@@ -117,6 +117,12 @@ La versión 2 del esquema IndexedDB añade la tabla `notas` y migra las tareas e
 - **Entrega:** un proyecto tiene `inicio`, `entregaEstimada`, `entregaEstimadaInicial` (la primera estimación, que se fija sola) y `entregadoEn`.
 - **Estadísticas** (`domain/estadisticas.ts`, pestaña en Proyectos): por proyecto, días estimados frente a reales, puntualidad, re-estimaciones, días esperando al cliente (se reconstruyen con el historial) y cambios. El **factor real** es la mediana de real/estimado de los proyectos entregados, y sirve para sugerir una entrega probable. Se aplica siempre sobre la estimación original.
 - **Copiar estado:** desde el detalle del proyecto se genera un texto para el cliente (avance, lo listo, lo que sigue, lo pendiente de su parte) o uno interno que además incluye la estimación y los cambios. Se puede copiar o compartir.
+
+### Captura (juntas)
+
+La vista **Captura** es un hilo tipo chat para anotar sobre la marcha: cada línea que se escribe abajo y se envía con Enter (Shift+Enter hace salto de línea) se guarda al instante como tarea, en el proyecto elegido en el chip de la barra (se recuerda en el dispositivo). El hilo muestra todas las tareas en orden de creación, con separadores por día, y en cada una su hora, sus pasos (se marcan ahí mismo), su fecha límite y su proyecto; de entrada se ven las últimas 40 y «Mostrar anteriores» carga más.
+
+Con **Seleccionar** se eligen varias y **Unir** las funde en una (`domain/unir.ts`): la más antigua queda como tarea y las demás pasan a ser pasos de su checklist (sus propios pasos se aplanan detrás); se conservan la fecha límite más próxima, la prioridad más alta, el proyecto de la principal o el primero disponible, y las notas se juntan. Las absorbidas se eliminan (borrado lógico) y el toast permite deshacer. La barra de escritura es fija (sobre la navegación inferior en móvil y sobre el teclado en iOS) y mientras la vista está abierta los toasts suben para no taparla (`--barra-fija`).
 
 ### Archivos
 
@@ -157,7 +163,7 @@ La interfaz está en español por defecto y puede cambiarse a inglés. Los texto
 | Tecla | Acción |
 | ----- | ------ |
 | `N` | Nueva tarea (con los valores de la vista actual) |
-| `1`–`5` | Hoy, Próximos, Seguimiento, Proyectos, Todas |
+| `1`–`6` | Hoy, Próximos, Seguimiento, Proyectos, Todas, Captura |
 | `?` | Ajustes y lista de atajos |
 | `⌘/Ctrl + Enter` | Guardar formulario |
 | `Esc` | Cerrar panel |

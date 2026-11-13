@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { CapturaView } from '../features/captura/CapturaView';
 import { HoyView } from '../features/hoy/HoyView';
 import { ProximosView } from '../features/proximos/ProximosView';
 import { ProyectoDetalleView } from '../features/proyectos/ProyectoDetalleView';
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { path: 'proyectos', element: <ProyectosView /> },
       { path: 'proyectos/:id', element: <ProyectoDetalleView /> },
       { path: 'todas', element: <TodasView /> },
+      { path: 'captura', element: <CapturaView /> },
       { path: '*', element: <Navigate to="/hoy" replace /> },
     ],
   },
