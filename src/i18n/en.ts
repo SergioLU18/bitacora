@@ -258,6 +258,32 @@ const en: Mensajes = {
         : `“${titulo}”: due date removed`,
     alCliente: (titulo: string) => `“${titulo}” moved to the client’s court`,
     aMi: (titulo: string) => `“${titulo}” is back on your side`,
+    fechasRecorridas: (dias: number, desde: string, tareas: number, entrega?: { de: string; a: string }, motivo?: string) => {
+      const cuanto = Math.abs(dias) === 1 ? '1 day' : `${Math.abs(dias)} days`;
+      const que = [tareas > 0 && (tareas === 1 ? '1 task' : `${tareas} tasks`), entrega && `the delivery (${entrega.de} → ${entrega.a})`]
+        .filter(Boolean)
+        .join(' and ');
+      return `${dias > 0 ? 'Delayed' : 'Moved up'} ${cuanto} from ${desde}: ${que}${motivo ? `. Reason: ${motivo}` : ''}`;
+    },
+  },
+  atrasar: {
+    titulo: 'Delay dates',
+    desde: 'From task',
+    desdeAyuda: 'This task, any on the same day and every pending task after it will move.',
+    dias: 'Calendar days of delay',
+    semanas: (n: number) => (n === 1 ? '+1 week' : `+${n} weeks`),
+    motivo: 'Reason',
+    motivoPlaceholder: 'E.g. The vendor took long to grant access',
+    moverEntrega: (de: string, a: string) => `Also move the estimated delivery (${de} → ${a})`,
+    vistaPrevia: (n: number) => (n === 1 ? '1 task moves' : `${n} tasks move`),
+    hecho: (dias: number) => (dias === 1 ? 'Dates delayed 1 day' : `Dates delayed ${dias} days`),
+    siguientes: (n: number, dias: number) => {
+      const cuanto = `${dias > 0 ? '+' : '−'}${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'day' : 'days'}`;
+      return n === 1 ? `Also move the next task (${cuanto})` : `Also move the next ${n} tasks (${cuanto})`;
+    },
+    soloEntrega: (dias: number) =>
+      `Also move the estimated delivery (${dias > 0 ? '+' : '−'}${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'day' : 'days'})`,
+    siguientesAyuda: 'Includes the estimated delivery if it comes later. It is logged in the history.',
   },
   estadisticas: {
     titulo: 'Statistics',

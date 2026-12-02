@@ -275,6 +275,32 @@ const es = {
         : `«${titulo}»: sin fecha límite`,
     alCliente: (titulo: string) => `«${titulo}» pasó a la cancha del cliente`,
     aMi: (titulo: string) => `«${titulo}» volvió a tu lado`,
+    fechasRecorridas: (dias: number, desde: string, tareas: number, entrega?: { de: string; a: string }, motivo?: string) => {
+      const cuanto = Math.abs(dias) === 1 ? '1 día' : `${Math.abs(dias)} días`;
+      const que = [tareas > 0 && (tareas === 1 ? '1 tarea' : `${tareas} tareas`), entrega && `la entrega (${entrega.de} → ${entrega.a})`]
+        .filter(Boolean)
+        .join(' y ');
+      return `${dias > 0 ? 'Atraso' : 'Adelanto'} de ${cuanto} desde el ${desde}: ${que}${motivo ? `. Motivo: ${motivo}` : ''}`;
+    },
+  },
+  atrasar: {
+    titulo: 'Atrasar fechas',
+    desde: 'Desde la tarea',
+    desdeAyuda: 'Se mueven esta tarea, las del mismo día y todas las pendientes que vienen después.',
+    dias: 'Días naturales de atraso',
+    semanas: (n: number) => (n === 1 ? '+1 semana' : `+${n} semanas`),
+    motivo: 'Motivo',
+    motivoPlaceholder: 'Ej. El proveedor tardó en dar los accesos',
+    moverEntrega: (de: string, a: string) => `Mover también la entrega estimada (${de} → ${a})`,
+    vistaPrevia: (n: number) => (n === 1 ? 'Se mueve 1 tarea' : `Se mueven ${n} tareas`),
+    hecho: (dias: number) => (dias === 1 ? 'Fechas atrasadas 1 día' : `Fechas atrasadas ${dias} días`),
+    siguientes: (n: number, dias: number) => {
+      const cuanto = `${dias > 0 ? '+' : '−'}${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'día' : 'días'}`;
+      return n === 1 ? `Mover también la tarea siguiente (${cuanto})` : `Mover también las ${n} tareas siguientes (${cuanto})`;
+    },
+    soloEntrega: (dias: number) =>
+      `Mover también la entrega estimada (${dias > 0 ? '+' : '−'}${Math.abs(dias)} ${Math.abs(dias) === 1 ? 'día' : 'días'})`,
+    siguientesAyuda: 'Incluye la entrega estimada si viene después. Queda registrado en el historial.',
   },
   estadisticas: {
     titulo: 'Estadísticas',

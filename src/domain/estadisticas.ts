@@ -62,7 +62,9 @@ export function calcularEstadisticaProyecto(
     ...(entregado && proyecto.entregaEstimada && { aTiempo: proyecto.entregadoEn! <= proyecto.entregaEstimada }),
     ...(!entregado &&
       proyecto.entregaEstimada && { diasRestantes: differenceInCalendarDays(parseISO(proyecto.entregaEstimada), ahora) }),
-    reestimaciones: eventos.filter((e) => e.detalle.tipo === 'entrega_estimada' && e.detalle.de).length,
+    reestimaciones: eventos.filter(
+      (e) => (e.detalle.tipo === 'entrega_estimada' && e.detalle.de) || (e.detalle.tipo === 'fechas_recorridas' && e.detalle.entrega),
+    ).length,
     diasEsperaCliente: redondear(diasEsperandoCliente(eventos, tareas, fin), 1),
     cambios: eventos.filter((e) => e.detalle.tipo === 'cambio').length,
     tiempo: calcularTiempos(tareas),

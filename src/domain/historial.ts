@@ -1,5 +1,6 @@
 import { parseISO } from 'date-fns';
 import { esperaAlCliente } from './cancha';
+import { moverFecha } from './recorrido';
 import type { DetalleEvento, EventoHistorial, Tarea } from './types';
 
 /** Si un evento revierte al anterior dentro de esta ventana, se consideran un "Deshacer" y se anulan. */
@@ -45,6 +46,12 @@ export function revierte(previo: DetalleEvento, nuevo: DetalleEvento): boolean {
       return previo.tipo === 'entrega_estimada' && previo.de === nuevo.a && previo.a === nuevo.de;
     case 'entrega_deshecha':
       return previo.tipo === 'proyecto_entregado';
+    case 'fechas_recorridas':
+      return (
+        previo.tipo === 'fechas_recorridas' &&
+        previo.dias === -nuevo.dias &&
+        moverFecha(previo.desde, previo.dias) === nuevo.desde
+      );
     default:
       return false;
   }

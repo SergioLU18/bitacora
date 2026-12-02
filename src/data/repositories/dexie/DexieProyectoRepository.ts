@@ -1,5 +1,6 @@
 import { COLOR_PROYECTO_POR_DEFECTO } from '../../../domain/colores';
-import { ErrorNoEncontrado } from '../../../domain/errores';
+import { ErrorNoEncontrado, ErrorValidacion } from '../../../domain/errores';
+import { moverFecha, planearRecorrido, type OpcionesRecorrido, type PlanRecorrido } from '../../../domain/recorrido';
 import type { CambiosProyecto, DetalleEvento, NuevoProyecto, Proyecto } from '../../../domain/types';
 import { cumpleFiltroProyectos } from '../filtros';
 import type {
@@ -161,6 +162,40 @@ export class DexieProyectoRepository implements ProyectoRepository {
           evento.eliminadoEn = ahora;
           evento.updatedAt = ahora;
         });
+    });
+  }
+
+  async recorrerFechas(id: string, opciones: OpcionesRecorrido & { motivo?: string }): Promise<PlanRecorrido> {
+    const { dias } = opciones;
+    if (!Number.isInteger(dias) || dias === 0) throw new ErrorValidacion('dias', `Días inválidos: ${dias}`);
+    const desde = validarFecha('desde', opciones.desde);
+    const motivo = textoOpcional(opciones.motivo);
+    return this.db.transaction('rw', this.db.proyectos, this.db.tareas, this.db.historial, async () => {
+      const proyecto = await this.requerir(id);
+      const tareas = await this.db.tareas.where('proyectoId').equals(id).toArray();
+      const plan = planearRecorrido(proyecto, tareas, { ...opciones, desde });
+      if (plan.tareas.length === 0 && !plan.entrega) return plan;
+
+      const ahora = this.deps.ahora().toISOString();
+      for (const { tarea, a } of plan.tareas) {
+        await this.db.tareas.put({
+          ...tarea,
+          deadline: a,
+          // El seguimiento al cliente se recorre con su tarea.
+          ...(tarea.seguimiento && { seguimiento: moverFecha(tarea.seguimiento, dias) }),
+          updatedAt: ahora,
+        });
+      }
+      if (plan.entrega) await this.db.proyectos.put({ ...proyecto, entregaEstimada: plan.entrega.a, updatedAt: ahora });
+      await registrarEvento(this.db, this.deps, id, {
+        tipo: 'fechas_recorridas',
+        dias,
+        desde,
+        tareas: plan.tareas.length,
+        ...(plan.entrega && { entrega: plan.entrega }),
+        ...(motivo && { motivo }),
+      });
+      return plan;
     });
   }
 

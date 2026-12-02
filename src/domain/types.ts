@@ -107,6 +107,17 @@ export type DetalleEvento =
   | { tipo: 'tarea_restaurada'; tareaId: string; titulo: string; cancha: Cancha }
   | { tipo: 'deadline_tarea'; tareaId: string; titulo: string; de?: FechaISO; a?: FechaISO }
   | { tipo: 'cancha'; tareaId: string; titulo: string; a: Cancha }
+  | {
+      /** Se recorrieron juntas las fechas desde `desde` (atraso o adelanto del proyecto). */
+      tipo: 'fechas_recorridas';
+      /** Días naturales: positivo atrasa, negativo adelanta. */
+      dias: number;
+      desde: FechaISO;
+      /** Cuántas tareas se movieron. */
+      tareas: number;
+      entrega?: { de: FechaISO; a: FechaISO };
+      motivo?: string;
+    }
   | { tipo: 'cambio'; texto: string };
 
 export type TipoEvento = DetalleEvento['tipo'];

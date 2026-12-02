@@ -1,3 +1,4 @@
+import type { OpcionesRecorrido, PlanRecorrido } from '../../domain/recorrido';
 import type {
   Archivo,
   CambiosArchivo,
@@ -64,6 +65,11 @@ export interface ProyectoRepository {
   crear(datos: NuevoProyecto): Promise<Proyecto>;
   actualizar(id: string, cambios: CambiosProyecto): Promise<Proyecto>;
   archivar(id: string): Promise<Proyecto>;
+  /**
+   * Atrasa (o adelanta) juntas las tareas pendientes desde una fecha y, si se pide, la entrega
+   * estimada. Deja un solo evento `fechas_recorridas` en el historial.
+   */
+  recorrerFechas(id: string, opciones: OpcionesRecorrido & { motivo?: string }): Promise<PlanRecorrido>;
   /**
    * Borrado lógico del proyecto. Sus tareas se eliminan también (por defecto)
    * o quedan como tareas sueltas. Sus notas, archivos, movimientos e historial se eliminan siempre.

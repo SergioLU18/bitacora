@@ -5,6 +5,7 @@ import {
   ArrowLeftRight,
   CalendarClock,
   CalendarDays,
+  CalendarRange,
   CircleCheck,
   FilePen,
   FolderPlus,
@@ -42,6 +43,7 @@ const ICONO: Record<DetalleEvento['tipo'], LucideIcon> = {
   tarea_restaurada: ArchiveRestore,
   deadline_tarea: CalendarDays,
   cancha: ArrowLeftRight,
+  fechas_recorridas: CalendarRange,
   cambio: FilePen,
 };
 
@@ -77,6 +79,14 @@ export function textoEvento(detalle: DetalleEvento, ahora: Date, t: Mensajes, lo
       return h.deadline(detalle.titulo, fecha(detalle.de), fecha(detalle.a));
     case 'cancha':
       return detalle.a === 'cliente' ? h.alCliente(detalle.titulo) : h.aMi(detalle.titulo);
+    case 'fechas_recorridas':
+      return h.fechasRecorridas(
+        detalle.dias,
+        fecha(detalle.desde)!,
+        detalle.tareas,
+        detalle.entrega && { de: fecha(detalle.entrega.de)!, a: fecha(detalle.entrega.a)! },
+        detalle.motivo,
+      );
     case 'cambio':
       return detalle.texto;
   }

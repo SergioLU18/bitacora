@@ -1,9 +1,10 @@
 import { addDays, parse } from 'date-fns';
 import { Hourglass, Trash, UserRound } from 'lucide-react';
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useProyectos } from '../../data/hooks';
+import { useProyectos, useTareas } from '../../data/hooks';
 import { useRepositorios } from '../../data/RepositoryContext';
 import { deadlineTodoElDia } from '../../domain/deadline';
+import { diasEntre, planearRecorrido } from '../../domain/recorrido';
 import {
   CANCHAS,
   CANCHA_POR_DEFECTO,
@@ -42,7 +43,7 @@ interface Props {
 /** Captura rápida y edición de tareas. Solo el título es obligatorio; Enter guarda. */
 export function TareaSheet({ abierto, modo, alCerrar }: Props) {
   const { t } = useI18n();
-  const { tareas } = useRepositorios();
+  const { tareas, proyectos: repoProyectos } = useRepositorios();
   const { mostrar } = useToast();
   const acciones = useAccionesTarea();
   const proyectos = useProyectos();
@@ -67,6 +68,19 @@ export function TareaSheet({ abierto, modo, alCerrar }: Props) {
   const [duracionesValidas, setDuracionesValidas] = useState({ estimado: true, real: true });
   const [guardando, setGuardando] = useState(false);
   const puedeGuardar = !!titulo.trim() && !guardando && duracionesValidas.estimado && duracionesValidas.real;
+
+  // Al mover la fecha de una tarea de proyecto, se ofrece mover también las que vienen después.
+  const [recorrer, setRecorrer] = useState(true);
+  const delProyecto = useTareas({ proyectoId: original?.proyectoId ?? null, estados: ['pendiente', 'en_curso'] });
+  const proyectoOriginal = original?.proyectoId ? proyectos.datos?.find((p) => p.id === original.proyectoId) : undefined;
+  const nuevoDeadline = desdeValorFechaHora(fechaHora);
+  const diasMovidos = original?.deadline && nuevoDeadline ? diasEntre(original.deadline, nuevoDeadline) : 0;
+  const opcionesRecorrido =
+    original?.deadline && proyectoOriginal && proyectoId === proyectoOriginal.id && diasMovidos !== 0
+      ? { desde: original.deadline, dias: diasMovidos, moverEntrega: true, excluir: [original.id] }
+      : undefined;
+  const recorrido = opcionesRecorrido && planearRecorrido(proyectoOriginal!, delProyecto.datos ?? [], opcionesRecorrido);
+  const hayRecorrido = !!recorrido && (recorrido.tareas.length > 0 || !!recorrido.entrega);
 
   const hoy = valorDia(new Date());
   const manana = valorDia(addDays(new Date(), 1));
@@ -110,6 +124,9 @@ export function TareaSheet({ abierto, modo, alCerrar }: Props) {
             ...(proyectoId && { proyectoId }),
           }),
     );
+    if (ok && original?.proyectoId && opcionesRecorrido && hayRecorrido && recorrer) {
+      await acciones.conError(repoProyectos.recorrerFechas(original.proyectoId, opcionesRecorrido));
+    }
     setGuardando(false);
     if (ok) {
       mostrar({ mensaje: original ? t.tarea.guardada : t.tarea.creada });
@@ -250,6 +267,24 @@ export function TareaSheet({ abierto, modo, alCerrar }: Props) {
               onChange={(e) => setFechaHora({ ...fechaHora, hora: e.target.value })}
             />
           </div>
+          {hayRecorrido && (
+            <label className="mt-1 flex cursor-pointer items-start gap-3 rounded-xl bg-superficie-2 p-3 text-sm">
+              <input
+                type="checkbox"
+                checked={recorrer}
+                onChange={(e) => setRecorrer(e.target.checked)}
+                className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--acento)]"
+              />
+              <span>
+                <span className="block font-medium text-texto">
+                  {recorrido!.tareas.length > 0
+                    ? t.atrasar.siguientes(recorrido!.tareas.length, diasMovidos)
+                    : t.atrasar.soloEntrega(diasMovidos)}
+                </span>
+                <span className="mt-0.5 block text-[13px] text-texto-2">{t.atrasar.siguientesAyuda}</span>
+              </span>
+            </label>
+          )}
         </Campo>
 
         <div className="grid gap-5 sm:grid-cols-2">

@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ChevronLeft, Copy, FilePen, ListChecks, Pencil, Plus, Trash, Upload } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarRange, ChevronLeft, Copy, FilePen, ListChecks, Pencil, Plus, Trash, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useArchivos, useHistorial, useMovimientos, useNotas, useProyecto, useTareas } from '../../data/hooks';
@@ -25,6 +25,7 @@ import { useEditorMovimiento } from '../finanzas/MovimientoSheet';
 import { NotasProyecto, useEditorNota } from '../notas/NotasProyecto';
 import { useEditorTarea, usePredeterminadosCaptura } from '../tareas/EditorTareaProvider';
 import { TareaLista } from '../tareas/TareaLista';
+import { useAtrasarProyecto } from './AtrasarProyecto';
 import { useCopiarEstado } from './CopiarEstado';
 import { useEditorProyecto } from './EditorProyectoProvider';
 import { EntregaLinea, EntregaPanel } from './EntregaProyecto';
@@ -149,6 +150,7 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
     ahora,
   });
   const entrega = { proyecto, estadistica, factor, ahora };
+  const atrasar = useAtrasarProyecto(proyecto, todas);
 
   return (
     <Pagina
@@ -183,6 +185,11 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
           <IconButton etiqueta={t.acciones.copiarEstado} onClick={copiarEstado.abrir}>
             <Copy className="size-[18px]" />
           </IconButton>
+          {atrasar.disponible && !archivado && (
+            <IconButton etiqueta={t.atrasar.titulo} onClick={atrasar.abrir}>
+              <CalendarRange className="size-[18px]" />
+            </IconButton>
+          )}
           <IconButton etiqueta={t.acciones.editar} onClick={() => editarProyecto(proyecto)}>
             <Pencil className="size-[18px]" />
           </IconButton>
@@ -394,6 +401,7 @@ function Detalle({ proyecto }: { proyecto: Proyecto }) {
       {subida.input}
       {registrarCambio.formulario}
       {copiarEstado.hoja}
+      {atrasar.hoja}
     </Pagina>
   );
 }
