@@ -17,9 +17,12 @@ export function BottomNav({ conteos }: { conteos: Conteos | undefined }) {
   const enProyectos = pathname === '/proyectos';
   // En Finanzas no se capturan tareas: la vista tiene su propio botón de nuevo movimiento.
   const sinBoton = pathname === '/finanzas';
+  // En Captura la barra de escritura ocupa su lugar.
+  const enCaptura = pathname === '/captura';
 
   return (
     <>
+      {!enCaptura && (
       <button
         hidden={sinBoton}
         type="button"
@@ -29,6 +32,7 @@ export function BottomNav({ conteos }: { conteos: Conteos | undefined }) {
       >
         <Plus className="size-6" strokeWidth={2.25} />
       </button>
+      )}
 
       <nav
         aria-label={t.nav.navegacionPrincipal}
