@@ -15,7 +15,7 @@ import { Pagina } from '../../ui/Pagina';
 import { useEditorTarea, usePredeterminadosCaptura } from '../tareas/EditorTareaProvider';
 import { TareaLista } from '../tareas/TareaLista';
 import { CalendarioMes } from './CalendarioMes';
-import { DiaMovil, useEtiquetasDia, type Dia } from './Dia';
+import { DiaMovil, SelectorProyecto, filtroDesdePreferencia, useEtiquetasDia, type Dia, type FiltroProyecto } from './Dia';
 
 type Vista = 'semana' | 'mes';
 const VISTAS: readonly Vista[] = ['semana', 'mes'];
@@ -25,23 +25,29 @@ export function ProximosView() {
   const { t } = useI18n();
   const ahora = useAhora();
   const [vista, setVista] = usePreferencia<Vista>('vistaProximos', 'semana');
+  const [preferenciaProyecto, setPreferenciaProyecto] = usePreferencia('proyectoProximos', '');
+  const proyecto = filtroDesdePreferencia(preferenciaProyecto, useMapaProyectos());
 
   return (
     <Pagina
       titulo={t.nav.proximos}
       subtitulo={vista === 'semana' ? t.proximos.subtitulo : undefined}
       acciones={
-        <Segmentado
+        <>
+          <SelectorProyecto valor={proyecto} alCambiar={setPreferenciaProyecto} className="w-52 max-md:hidden" />
+          <Segmentado
           etiqueta={t.proximos.vista}
           opciones={VISTAS}
           valor={vista}
           alCambiar={setVista}
           render={(v) => t.proximos[v]}
           className="w-40 md:w-44"
-        />
+          />
+        </>
       }
     >
-      {vista === 'semana' ? <VistaSemana ahora={ahora} /> : <CalendarioMes ahora={ahora} />}
+      <SelectorProyecto valor={proyecto} alCambiar={setPreferenciaProyecto} className="mb-5 md:hidden" />
+      {vista === 'semana' ? <VistaSemana ahora={ahora} proyecto={proyecto} /> : <CalendarioMes ahora={ahora} proyecto={proyecto} />}
     </Pagina>
   );
 }
@@ -50,11 +56,17 @@ export function ProximosView() {
  * Los próximos 7 días.
  * Pantallas anchas: una columna por día. Móvil/tablet: franja de días + tareas del día elegido.
  */
-function VistaSemana({ ahora }: { ahora: Date }) {
+function VistaSemana({ ahora, proyecto }: { ahora: Date; proyecto: FiltroProyecto }) {
   const { t } = useI18n();
   const proyectos = useMapaProyectos();
   const rango = rangoProximos(ahora);
-  const consulta = useTareas({ estados: ['pendiente', 'en_curso'], deadlineDesde: rango.desde, deadlineHasta: rango.hasta });
+  const consulta = useTareas({
+    estados: ['pendiente', 'en_curso'],
+    deadlineDesde: rango.desde,
+    deadlineHasta: rango.hasta,
+    ...(proyecto !== undefined && { proyectoId: proyecto }),
+  });
+  const proyectoNuevas = proyecto ?? undefined;
 
   const dias = useMemo<Dia[]>(() => {
     const manana = parseISO(rango.desde);
@@ -74,7 +86,7 @@ function VistaSemana({ ahora }: { ahora: Date }) {
   const diaElegido = dias.find((d) => d.clave === seleccion) ?? dias[0]!;
 
   // La captura rápida (N o botón flotante) usa el día elegido en móvil, o mañana.
-  usePredeterminadosCaptura({ deadline: deadlineTodoElDia(diaElegido.fecha) });
+  usePredeterminadosCaptura({ deadline: deadlineTodoElDia(diaElegido.fecha), proyectoId: proyectoNuevas });
 
   const vacia = consulta.estado === 'listo' && consulta.datos.length === 0;
 
@@ -83,10 +95,10 @@ function VistaSemana({ ahora }: { ahora: Date }) {
       {vacia && <p className="-mt-3 mb-5 text-sm text-texto-2">{t.proximos.vacioTexto}</p>}
       <div className="min-[1440px]:hidden">
         <FranjaDias dias={dias} elegido={diaElegido.clave} alElegir={setSeleccion} ahora={ahora} />
-        <DiaMovil dia={diaElegido} proyectos={proyectos} ahora={ahora} />
+        <DiaMovil dia={diaElegido} proyectos={proyectos} ahora={ahora} proyectoId={proyectoNuevas} />
       </div>
       <div className="hidden min-[1440px]:block">
-        <Semana dias={dias} proyectos={proyectos} ahora={ahora} />
+        <Semana dias={dias} proyectos={proyectos} ahora={ahora} proyectoId={proyectoNuevas} />
       </div>
     </>
   );
@@ -94,23 +106,29 @@ function VistaSemana({ ahora }: { ahora: Date }) {
 
 // --- Escritorio: una columna por día ------------------------------------------
 
-function Semana({ dias, proyectos, ahora }: { dias: Dia[]; proyectos: ReadonlyMap<string, Proyecto>; ahora: Date }) {
+interface PropsSemana {
+  proyectos: ReadonlyMap<string, Proyecto>;
+  ahora: Date;
+  proyectoId?: string;
+}
+
+function Semana({ dias, ...props }: PropsSemana & { dias: Dia[] }) {
   return (
     <div className="-mx-2 overflow-x-auto px-2 pb-2">
       <div className="grid min-h-[calc(100dvh-14rem)] grid-cols-[repeat(7,minmax(150px,1fr))] gap-3">
         {dias.map((dia) => (
-          <ColumnaDia key={dia.clave} dia={dia} proyectos={proyectos} ahora={ahora} />
+          <ColumnaDia key={dia.clave} dia={dia} {...props} />
         ))}
       </div>
     </div>
   );
 }
 
-function ColumnaDia({ dia, proyectos, ahora }: { dia: Dia; proyectos: ReadonlyMap<string, Proyecto>; ahora: Date }) {
+function ColumnaDia({ dia, proyectos, ahora, proyectoId }: PropsSemana & { dia: Dia }) {
   const { t } = useI18n();
   const { nuevaTarea } = useEditorTarea();
   const etiquetas = useEtiquetasDia(dia.fecha, ahora);
-  const agregar = () => nuevaTarea({ deadline: deadlineTodoElDia(dia.fecha) });
+  const agregar = () => nuevaTarea({ deadline: deadlineTodoElDia(dia.fecha), proyectoId });
 
   return (
     <section

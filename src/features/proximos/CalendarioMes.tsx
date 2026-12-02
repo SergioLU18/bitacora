@@ -22,7 +22,7 @@ import { cn } from '../../lib/cn';
 import { capitalizar, valorDia } from '../../lib/fechas';
 import { Button, IconButton } from '../../ui/Button';
 import { useEditorTarea, usePredeterminadosCaptura } from '../tareas/EditorTareaProvider';
-import { DiaMovil, type Dia } from './Dia';
+import { DiaMovil, type Dia, type FiltroProyecto } from './Dia';
 
 const MAX_CHIPS = 3;
 
@@ -30,7 +30,7 @@ const MAX_CHIPS = 3;
  * Calendario mensual navegable. Cada celda muestra sus tareas (escritorio) o puntos (móvil);
  * debajo se listan las tareas del día seleccionado.
  */
-export function CalendarioMes({ ahora }: { ahora: Date }) {
+export function CalendarioMes({ ahora, proyecto }: { ahora: Date; proyecto: FiltroProyecto }) {
   const { t, locale } = useI18n();
   const proyectos = useMapaProyectos();
   const [mes, setMes] = useState(() => startOfMonth(ahora));
@@ -43,7 +43,9 @@ export function CalendarioMes({ ahora }: { ahora: Date }) {
     estados: ['pendiente', 'en_curso'],
     deadlineDesde: inicio.toISOString(),
     deadlineHasta: addDays(startOfDay(fin), 1).toISOString(),
+    ...(proyecto !== undefined && { proyectoId: proyecto }),
   });
+  const proyectoNuevas = proyecto ?? undefined;
 
   const dias = useMemo<Dia[]>(() => {
     const desde = startOfWeek(mes, { locale });
@@ -60,7 +62,7 @@ export function CalendarioMes({ ahora }: { ahora: Date }) {
   }, [consulta.datos, mes, locale]);
 
   const elegido = dias.find((d) => d.clave === seleccion) ?? dias.find((d) => isSameMonth(d.fecha, mes))!;
-  usePredeterminadosCaptura({ deadline: deadlineTodoElDia(elegido.fecha) });
+  usePredeterminadosCaptura({ deadline: deadlineTodoElDia(elegido.fecha), proyectoId: proyectoNuevas });
 
   const cambiarMes = (delta: number) => {
     const nuevo = addMonths(mes, delta);
@@ -110,12 +112,13 @@ export function CalendarioMes({ ahora }: { ahora: Date }) {
               elegido={dia.clave === elegido.clave}
               alElegir={() => setSeleccion(dia.clave)}
               ultimaColumna={i % 7 === 6}
+              proyectoId={proyectoNuevas}
             />
           ))}
         </div>
       </div>
 
-      <DiaMovil key={elegido.clave} dia={elegido} proyectos={proyectos} ahora={ahora} />
+      <DiaMovil key={elegido.clave} dia={elegido} proyectos={proyectos} ahora={ahora} proyectoId={proyectoNuevas} />
     </div>
   );
 }
@@ -128,6 +131,7 @@ function Celda({
   elegido,
   alElegir,
   ultimaColumna,
+  proyectoId,
 }: {
   dia: Dia;
   ahora: Date;
@@ -136,6 +140,7 @@ function Celda({
   elegido: boolean;
   alElegir: () => void;
   ultimaColumna: boolean;
+  proyectoId?: string;
 }) {
   const { t, locale } = useI18n();
   const { nuevaTarea } = useEditorTarea();
@@ -173,7 +178,7 @@ function Celda({
         </span>
         <IconButton
           etiqueta={t.proximos.agregarEn(largo)}
-          onClick={() => nuevaTarea({ deadline: deadlineTodoElDia(dia.fecha) })}
+          onClick={() => nuevaTarea({ deadline: deadlineTodoElDia(dia.fecha), proyectoId })}
           className="pointer-events-auto !size-7 opacity-0 group-hover/celda:opacity-100 focus-visible:opacity-100 max-md:hidden"
         >
           <Plus className="size-4" />
