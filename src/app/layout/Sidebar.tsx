@@ -35,11 +35,7 @@ export function Sidebar({ conteos }: { conteos: Conteos | undefined }) {
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-borde bg-superficie/50 px-3 pt-5 pb-3 md:flex">
       <div className="mb-5 flex items-center gap-2.5 px-2.5">
-        <div className="flex size-7 items-center justify-center rounded-lg bg-acento text-sobre-acento shadow-sm">
-          <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
-            <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+        <img src="/logo.svg" alt="" className="size-7 rounded-[23%] shadow-sm" />
         <span className="font-titulo text-[17px] font-bold tracking-tight">{t.app.nombre}</span>
       </div>
 

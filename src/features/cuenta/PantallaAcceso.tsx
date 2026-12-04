@@ -9,11 +9,7 @@ export function PantallaAcceso() {
     <main className="flex min-h-dvh flex-col items-center justify-center px-safe pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+2rem+var(--teclado))]">
       <div className="w-full max-w-sm animate-entrada">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-acento text-sobre-acento shadow-elevada">
-            <svg viewBox="0 0 16 16" className="size-8" aria-hidden>
-              <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
+          <img src="/logo.svg" alt="" className="mb-4 size-14 rounded-[23%] shadow-elevada" />
           <h1 className="text-[28px] leading-tight font-bold tracking-tight">{t.app.nombre}</h1>
           <p className="mt-1 text-[15px] text-texto-2">{t.cuenta.accesoTexto}</p>
         </div>
